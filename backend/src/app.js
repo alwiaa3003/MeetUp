@@ -6,6 +6,8 @@ import {connectToSocket} from "./controllers/socketManager.js"
 import cors from "cors";
 import userRoutes from "./routes/users.routes.js";
 
+try { process.loadEnvFile(); } catch {}
+
 const app=express();
 const server = createServer(app);
 const io = connectToSocket(server);
@@ -18,11 +20,10 @@ app.use(express.urlencoded({limit:"40kb", extended:true}));
 app.use("/api/v1/users", userRoutes);
 
 const start=async () => {
-    app.set("mongo_user")
-    const connectionDb= await mongoose.connect("mongodb+srv://alwiamazhar_db_user:meetup123@cluster0.sknakzo.mongodb.net/?appName=Cluster0");
+    const connectionDb= await mongoose.connect(process.env.MONGODB_URI);
     console.log(`MONGO connected DB host: ${connectionDb.connection.host}`)
     server.listen(app.get("port"), () => {
-        console.log("app listening on port 8000")
+        console.log(`app listening on port ${app.get("port")}`)
     });
 }
 
